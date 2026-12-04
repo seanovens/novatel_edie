@@ -356,7 +356,12 @@ static void GetRangeObs(benchmark::State& state, const MessageDatabase::Ptr& clJ
     const auto pstRangeDef = clJsonDb_->GetMsgDef("RANGE");
     const auto pstObsDef = pstRangeDef->fieldInfo.at(pstRangeDef->latestMessageCrc)->GetFieldDefByName("obs");
 
-    for ([[maybe_unused]] auto _ : state) { benchmark::DoNotOptimize(message_.GetFieldValue<FieldArray>(*pstObsDef)); }
+    for ([[maybe_unused]] auto _ : state)
+    {
+        // Point at the returned FieldArray rather than copying it: DoNotOptimize needs a non-const lvalue
+        const FieldArray* obs = &message_.GetFieldValue<FieldArray>(*pstObsDef);
+        benchmark::DoNotOptimize(obs);
+    }
 }
 
 static void GetRangeObsAscii(benchmark::State& state)
